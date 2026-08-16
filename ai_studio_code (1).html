@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Limits & Continuity — Interactive Study Guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+:root {
+  --bg: #070D18;
+  --panel: #0E1726;
+  --panel-card: #131F33;
+  --border: #22324D;
+  --border-glow: #38BDF8;
+  
+  --cyan: #38BDF8;
+  --teal: #2DD4BF;
+  --amber: #FBBF24;
+  --coral: #FB7185;
+  --purple: #C084FC;
+  
+  --text-main: #FFFFFF;
+  --text-sub: #E2E8F0;
+  --text-dim: #94A3B8;
+  
+  --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text-sub);
+  min-height: 100vh;
+  line-height: 1.7;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── NAVIGATION ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: rgba(7, 13, 24, 0.94);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0 1.5rem; height: 64px;
+}
+
+.brand {
+  font-family: var(--sans);
+  font-weight: 800; font-size: 1.1rem;
+  color: var(--cyan);
+  white-space: nowrap; flex-shrink: 0;
+  letter-spacing: -0.02em;
+}
+.brand span { color: var(--amber); }
+
+.tabs {
+  display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1;
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  background: transparent; border: none; color: var(--text-dim);
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
+  padding: 0.45rem 0.85rem; border-radius: 6px; cursor: pointer;
+  white-space: nowrap; transition: all .2s ease;
+  border-bottom: 2px solid transparent;
+}
+.tab:hover { color: var(--text-main); background: rgba(56, 189, 248, 0.1); }
+.tab.on { color: var(--cyan); background: rgba(56, 189, 248, 0.15); border-bottom: 2px solid var(--cyan); }
+
+.rail { position: fixed; top: 64px; left: 0; right: 0; height: 2px; z-index: 190; background: var(--panel); }
+.rail-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--teal), var(--amber)); transition: width .35s ease; }
+
+/* ─── LAYOUT ─── */
+main { max-width: 1060px; margin: 0 auto; padding: 94px 1.5rem 5rem; position: relative; z-index: 1; }
+.page { display: none; animation: fadeIn .35s ease forwards; }
+.page.on { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.pg-head {
+  display: flex; align-items: baseline; gap: 1.2rem;
+  margin-bottom: 2rem; padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--border);
+}
+.pg-num {
+  font-family: var(--mono); font-size: 2.2rem; color: var(--cyan);
+  line-height: 1; font-weight: 700; flex-shrink: 0;
+}
+.pg-head h2 { font-weight: 800; font-size: 1.8rem; color: var(--text-main); letter-spacing: -0.02em; }
+.pg-eyebrow { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber); margin-bottom: 0.3rem; font-weight: 600; }
+
+.lede { font-size: 1.12rem; color: var(--text-sub); margin-bottom: 2rem; max-width: 80ch; font-weight: 400; line-height: 1.75; }
+.lede strong { color: var(--text-main); font-weight: 700; }
+
+/* ─── FOOTER NAV ─── */
+.pg-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.pg-btn {
+  background: var(--panel-card); border: 1px solid var(--border); color: var(--text-main);
+  font-family: var(--mono); font-size: 0.85rem; font-weight: 600; padding: 0.65rem 1.4rem; border-radius: 8px;
+  cursor: pointer; transition: all .2s ease;
+}
+.pg-btn:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); transform: translateY(-1px); }
+.pg-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.pg-mid { font-family: var(--mono); font-size: 0.8rem; color: var(--text-dim); }
+
+/* ─── BOXES ─── */
+.box {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.6rem 1.8rem; margin-bottom: 1.5rem;
+}
+.box-label {
+  font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em;
+  text-transform: uppercase; margin-bottom: 0.8rem;
+  display: flex; align-items: center; gap: 0.5rem; font-weight: 700;
+}
+.box p { color: var(--text-sub); font-size: 1.02rem; line-height: 1.75; }
+.box p + p { margin-top: 0.8rem; }
+
+.def { border-left: 4px solid var(--cyan); background: rgba(56, 189, 248, 0.04); }
+.def .box-label { color: var(--cyan); }
+.thm { border-left: 4px solid var(--amber); background: rgba(251, 191, 36, 0.04); }
+.thm .box-label { color: var(--amber); }
+.ex { border-left: 4px solid var(--teal); background: rgba(45, 212, 191, 0.04); }
+.ex .box-label { color: var(--teal); }
+.warn { border-left: 4px solid var(--coral); background: rgba(251, 113, 133, 0.04); }
+.warn .box-label { color: var(--coral); }
+
+/* ─── MATH FORMULAS ─── */
+.eq {
+  font-family: var(--mono); color: var(--cyan); font-size: 1.25rem; font-weight: 600;
+  background: var(--panel-card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 1.2rem 1.5rem; margin: 1.2rem 0;
+  text-align: center; overflow-x: auto;
+}
+.eq small { color: var(--text-dim); font-size: 0.85rem; display: block; margin-top: 0.4rem; font-family: var(--sans); font-weight: 400; }
+.eq.sm { font-size: 1.05rem; padding: 0.85rem 1.2rem; }
+.math { font-family: var(--mono); font-weight: 600; color: var(--cyan); }
+.math-gold { font-family: var(--mono); font-weight: 600; color: var(--amber); }
+.math-teal { font-family: var(--mono); font-weight: 600; color: var(--teal); }
+
+/* ─── GRIDS & CARDS ─── */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.1rem; margin: 1.5rem 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1.5rem; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-bottom: 1.5rem; }
+@media(max-width:768px){ .two, .three { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.4rem; cursor: pointer; transition: all .2s ease;
+}
+.card:hover { border-color: var(--cyan); transform: translateY(-2px); background: var(--panel-card); }
+.card .cnum { font-family: var(--mono); font-size: 0.75rem; color: var(--amber); font-weight: 700; margin-bottom: 0.5rem; }
+.card h3 { font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.4rem; }
+.card p { font-size: 0.92rem; color: var(--text-dim); line-height: 1.6; }
+
+/* ─── TABLES ─── */
+table { width: 100%; border-collapse: collapse; margin: 1.2rem 0 1.5rem; font-size: 0.95rem; background: var(--panel); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+th { text-align: left; font-family: var(--mono); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--cyan); padding: 0.9rem 1.1rem; border-bottom: 1px solid var(--border); background: rgba(56, 189, 248, 0.05); }
+td { padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--border); color: var(--text-sub); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+td.mono, th.mono { font-family: var(--mono); }
+
+/* ─── HERO COVER ─── */
+.hero {
+  background: linear-gradient(145deg, #0E1A2E 0%, #070D18 100%);
+  border: 1px solid var(--border); border-radius: 16px;
+  padding: 3.5rem 3rem; margin-bottom: 2.5rem; position: relative; overflow: hidden;
+}
+.hero-eyebrow { font-family: var(--mono); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan); margin-bottom: 1rem; }
+.hero h1 { font-weight: 800; font-size: 3rem; color: var(--text-main); line-height: 1.15; margin-bottom: 1rem; letter-spacing: -0.02em; }
+.hero h1 span { color: var(--cyan); }
+.hero-sub { color: var(--text-sub); font-size: 1.12rem; max-width: 65ch; margin-bottom: 2rem; font-weight: 400; line-height: 1.7; }
+.hero-cta {
+  background: var(--cyan); color: #070D18; border: none;
+  font-family: var(--mono); font-weight: 700; font-size: 0.9rem;
+  padding: 0.85rem 1.8rem; border-radius: 8px; cursor: pointer;
+  transition: all .2s ease;
+}
+.hero-cta:hover { background: #7dd3fc; transform: translateY(-2px); }
+
+/* ─── PRESENTER CARDS ─── */
+.presenter-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin: 2rem 0;
+}
+@media(max-width:820px){ .presenter-grid { grid-template-columns: 1fr; } }
+
+.presenter-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  padding: 2rem 1.5rem; text-align: center; transition: all .2s ease;
+}
+.presenter-card:hover { border-color: var(--cyan); transform: translateY(-3px); }
+.p-avatar {
+  width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 1.2rem;
+  background: var(--panel-card); border: 2px solid var(--cyan);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 1.4rem; font-weight: 700; color: var(--cyan);
+}
+.p-name { font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.3rem; }
+.p-role { font-family: var(--mono); font-size: 0.78rem; color: var(--amber); font-weight: 600; margin-bottom: 0.8rem; }
+.p-detail { font-size: 0.9rem; color: var(--text-dim); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">LIMITS &amp; CONTINUITY</div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" onclick="go(0)">Cover</button>
+    <button class="tab" onclick="go(1)">Presenters</button>
+    <button class="tab" onclick="go(2)">01 · Intuition</button>
+    <button class="tab" onclick="go(3)">02 · Limit Failures</button>
+    <button class="tab" onclick="go(4)">03 · Limit Laws</button>
+    <button class="tab" onclick="go(5)">04 · 0/0 Forms</button>
+    <button class="tab" onclick="go(6)">05 · ε–δ Definition</button>
+    <button class="tab" onclick="go(7)">06 · Continuity &amp; IVT</button>
+    <button class="tab" onclick="go(8)">07 · Limits at Infinity</button>
+    <button class="tab" onclick="go(9)">08 · Special Trig Limits</button>
+    <button class="tab" onclick="go(10)">Summary</button>
+  </div>
+</nav>
+<div class="rail"><div class="rail-fill" id="rf" style="width:0%"></div></div>
+
+<main>
+
+<!-- ══════════════════════════════ PAGE 0 — COVER ══════════════════════════════ -->
+<div class="page on" id="p0">
+  <div class="hero">
+    <div class="hero-eyebrow">MATH 1107 · Differential &amp; Integral Calculus</div>
+    <h1>The Foundation of Calculus:<br><span>Limits &amp; Continuity</span></h1>
+    <p class="hero-sub">A clear, rigorous guide to understanding functions as they approach target values, computing indeterminate forms, writing epsilon-delta proofs, and analyzing asymptotic behavior.</p>
+
+    <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom: 2rem;">
+      <button class="hero-cta" onclick="go(1)">Meet The Presenters →</button>
+      <button class="pg-btn" onclick="go(2)">Start Section 01</button>
+    </div>
+
+    <div style="display:flex; gap:3rem; flex-wrap:wrap; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+      <div><div style="font-family:var(--mono); font-size:1.8rem; color:var(--cyan); font-weight:700;">08</div><div style="font-size:0.8rem; color:var(--text-dim); text-transform:uppercase;">Core Sections</div></div>
+      <div><div style="font-family:var(--mono); font-size:1.8rem; color:var(--amber); font-weight:700;">03</div><div style="font-size:0.8rem; color:var(--text-dim); text-transform:uppercase;">Team Presenters</div></div>
+      <div><div style="font-family:var(--mono); font-size:1.8rem; color:var(--teal); font-weight:700;">100%</div><div style="font-size:0.8rem; color:var(--text-dim); text-transform:uppercase;">Clear Readability</div></div>
+    </div>
+  </div>
+
+  <div style="font-family:var(--mono); font-size:0.8rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-dim); margin: 2rem 0 1rem;">Contents Overview</div>
+  <div class="grid">
+    <div class="card" onclick="go(2)"><div class="cnum">SECTION 01</div><h3>Intuitive Idea &amp; Estimation</h3><p>What a limit means, numerical tables, and one-sided limits.</p></div>
+    <div class="card" onclick="go(3)"><div class="cnum">SECTION 02</div><h3>When Limits Fail</h3><p>Jump discontinuities, infinite oscillation, and vertical asymptotes.</p></div>
+    <div class="card" onclick="go(4)"><div class="cnum">SECTION 03</div><h3>Limit Laws</h3><p>Sum, product, quotient rules, and direct substitution.</p></div>
+    <div class="card" onclick="go(5)"><div class="cnum">SECTION 04</div><h3>Indeterminate 0/0 Forms</h3><p>Factoring, conjugates, rationalization, and cancellation.</p></div>
+    <div class="card" onclick="go(6)"><div class="cnum">SECTION 05</div><h3>The ε–δ Definition</h3><p>Precise mathematical definition and 2-step formal proofs.</p></div>
+    <div class="card" onclick="go(7)"><div class="cnum">SECTION 06</div><h3>Continuity &amp; IVT</h3><p>The 3-part continuity test, types of breaks, and root finding.</p></div>
+    <div class="card" onclick="go(8)"><div class="cnum">SECTION 07</div><h3>Limits at Infinity</h3><p>End behavior, rational functions, and horizontal asymptotes.</p></div>
+    <div class="card" onclick="go(9)"><div class="cnum">SECTION 08</div><h3>Squeeze Theorem &amp; Trig</h3><p>Geometric proof of sin(x)/x = 1 and trigonometric continuity.</p></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ PAGE 1 — PRESENTERS ══════════════════════════════ -->
+<div class="page" id="p1">
+  <div class="pg-head">
+    <div class="pg-num">00</div>
+    <div>
+      <div class="pg-eyebrow">Academic Presentation Team</div>
+      <h2>Presenter Information</h2>
+    </div>
+  </div>
+
+  <p class="lede">This interactive presentation was prepared and presented by the following <strong>three presenters</strong>.</p>
+
+  <div class="presenter-grid">
+    <!-- Presenter 1 -->
+    <div class="presenter-card">
+      <div class="p-avatar">01</div>
+      <div class="p-name">Md. Shamin Yeaser Hossain Shanto</div>
+      <div class="p-role">Foundations &amp; Algebra</div>
+      <div class="p-detail">
+        <p><strong>Student ID:</strong> 2025-615-504</p>
+        <p><strong>Roll:</strong> 28</p>
+        <p style="margin-top:0.6rem; color:var(--cyan);">Sections 01 to 04</p>
+      </div>
+    </div>
+
+    <!-- Presenter 2 -->
+    <div class="presenter-card">
+      <div class="p-avatar">02</div>
+      <div class="p-name">Safwan Muhtasim</div>
+      <div class="p-role">Rigor &amp; Continuity</div>
+      <div class="p-detail">
+        <p><strong>Student ID:</strong> 2025-215-517</p>
+        <p><strong>Roll:</strong> 41</p>
+        <p style="margin-top:0.6rem; color:var(--cyan);">Sections 05 &amp; 06</p>
+      </div>
+    </div>
+
+    <!-- Presenter 3 -->
+    <div class="presenter-card">
+      <div class="p-avatar">03</div>
+      <div class="p-name">Jamir Alam Sohan</div>
+      <div class="p-role">Infinity &amp; Trigonometry</div>
+      <div class="p-detail">
+        <p><strong>Student ID:</strong> 2025-615-478</p>
+        <p><strong>Roll:</strong> 02</p>
+        <p style="margin-top:0.6rem; color:var(--cyan);">Sections 07 &amp; 08</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <div class="box-label" style="color:var(--amber);">Course Details</div>
+      <p><strong>Course:</strong> MATH 1107: Differential and Integral Calculus</p>
+      <p><strong>Topic:</strong> Complete Arc of Limits, Continuity, and Asymptotes</p>
+    </div>
+    <div class="box">
+      <div class="box-label" style="color:var(--cyan);">Presentation Overview</div>
+      <p>Divided cleanly into 8 logical sections covering intuitive estimation, algebraic computation, epsilon-delta rigor, and global end behavior.</p>
+    </div>
+  </div>
+
+  <div class="pg-foot">
+    <button class="pg-btn" onclick="go(0)">← Cover</button>
+    <span class="pg-mid">Presenters / 08</span>
+    <button class="pg-btn" onclick="go(2)">Begin Section 01 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ PAGE 2 — SECTION 01 ══════════════════════════════ -->
+<div class="page" id="p2">
+  <div class="pg-head">
+    <div class="pg-num">01</div>
+    <div>
+      <div class="pg-eyebrow">Foundations</div>
+      <h2>The Intuitive Idea of a Limit</h2>
+    </div>
+  </div>
+
+  <p class="lede">A limit examines what value a function <strong>approaches</strong> as the input variable gets closer and closer to a specific number. What happens exactly at that number does not matter.</p>
+
+  <div class="box def">
+    <div class="box-label">Definition: Intuitive Limit</div>
+    <p>We write <span class="math">lim (x → a) f(x) = L</span> and say "the limit of f(x) as x approaches a equals L" if we can make the output values of f(x) arbitrarily close to L by taking x sufficiently close to a (from either side), without ever setting x = a.</p>
+  </div>
+
+  <div class="eq">
+    lim (x → a) f(x) = L &nbsp;&iff;&nbsp; f(x) &rarr; L &nbsp; as &nbsp; x &rarr; a &nbsp; (x &ne; a)
+    <small>The actual value f(a) is completely irrelevant to the limit.</small>
+  </div>
+
+  <div class="two">
+    <div class="box def">
+      <div class="box-label">Left-Hand Limit</div>
+      <div class="eq sm">lim (x &rarr; a&minus;) f(x) = L<sub>1</sub></div>
+      <p>Here, x approaches a strictly from values smaller than a (from the left side on the number line).</p>
+    </div>
+    <div class="box def">
+      <div class="box-label">Right-Hand Limit</div>
+      <div class="eq sm">lim (x &rarr; a+) f(x) = L<sub>2</sub></div>
+      <p>Here, x approaches a strictly from values larger than a (from the right side on the number line).</p>
+    </div>
+  </div>
+
+  <div class="box thm">
+    <div class="box-label">Theorem: Two-Sided Limit Existence</div>
+    <p>The standard (two-sided) limit exists if and only if both one-sided limits exist and are equal to the same number L:</p>
+    <div class="eq sm">lim (x &rarr; a) f(x) = L &nbsp;&iff;&nbsp; lim (x &rarr; a&minus;) f(x) = L = lim (x &rarr; a+) f(x)</div>
+  </div>
+
+  <div class="pg-foot">
+    <button class="pg-btn" onclick="go(1)">← Presenters</button>
+    <span class="pg-mid">Section 01 / 08</span>
+    <button class="pg-btn" onclick="go(3)">Next: Section 02 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ PAGE 3 — SECTION 02 ══════════════════════════════ -->
+<div class="page" id="p3">
+  <div class="pg-head">
+    <div class="pg-num">02</div>
+    <div>
+      <div class="pg-eyebrow">Foundations</div>
+      <h2>When Limits Fail to Exist (DNE)</h2>
+    </div>
+  </div>
+
+  <p class="lede">A limit fails to exist (Does Not Exist / DNE) whenever the outputs do not settle onto a single, finite, predictable real number. There are three common ways this happens.</p>
+
+  <div class="three">
+    <div class="box warn">
+      <div class="box-label">1. Jump Break</div>
+      <p>The left-hand limit and right-hand limit both exist, but they arrive at different numbers.</p>
+      <div class="eq sm">f(x) = |x| / x<br><small>Left = &minus;1, Right = +1</small></div>
+    </div>
+    <div class="box warn">
+      <div class="box-label">2. Infinite Oscillation</div>
+      <p>The function oscillates infinitely fast between bounds and never settles to a value.</p>
+      <div class="eq sm">f(x) = sin(&pi; / x)<br><small>Swings between &minus;1 and +1 near 0</small></div>
+    </div>
+    <div class="box warn">
+      <div class="box-label">3. Unbounded Growth</div>
+      <p>The function values grow infinitely large or small without any upper or lower bound.</p>
+      <div class="eq sm">f(x) = 1 / x&sup2;<br><small>Approaches +&infin; as x &rarr; 0</small></div>
+    </div>
+  </div>
+
+  <div class="box def">
+    <div class="box-label">Definition: Vertical Asymptote</div>
+    <p>The vertical line <span class="math">x = a</span> is called a vertical asymptote of the curve y = f(x) if at least one of the one-sided limits approaches positive or negative infinity:</p>
+    <div class="eq sm">lim (x &rarr; a&minus;) f(x) = &plusmn;&infin; &emsp; or &emsp; lim (x &rarr; a+) f(x) = &plusmn;&infin;</div>
+  </div>
+
+  <div class="pg-foot">
+    <button class="pg-btn" onclick="go(2)">← Section 01</button>
+    <span class="pg-mid">Section 02 / 08</span>
+    <button class="pg-btn" onclick="go(4)">Next: Section 03 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ PAGE 4 — SECTION 03 ══════════════════════════════ -->
+<div class="page" id="p4">
+  <div class="pg-head">
+    <div class="pg-num">03</div>
+    <div>
+      <div class="pg-eyebrow">Algebraic Techniques</div>
+      <h2>Limit Laws &amp; Direct Substitution</h2>
+    </div>
+  </div>
+
+  <p class="lede">When individual limits exist as finite numbers, we can use simple algebraic laws to split complicated limits into basic building blocks.</p>
+
+  <table>
+    <tr><th>Rule Name</th><th class="mono">Mathematical Statement</th><th>Key Condition</th></tr>
+    <tr><td>Sum Law</td><td class="mono">lim [f(x) + g(x)] = lim f(x) + lim g(x)</td><td>Both limits must exist</td></tr>
+    <tr><td>Difference Law</td><td class="mono">lim [f(x) &minus; g(x)] = lim f(x) &minus; lim g(x)</td><td>Both limits must exist</td></tr>
+    <tr><td>Constant Multiple</td><td class="mono">lim [c &middot; f(x)] = c &middot; lim f(x)</td><td>c is any constant number</td></tr>
+    <tr><td>Product Law</td><td class="mono">lim [f(x) &middot; g(x)] = lim f(x) &middot; lim g(x)</td><td>Multiply individual limits</td></tr>
+    <tr><td>Quotient Law</td><td class="mono">lim [f(x) / g(x)] = lim f(x) / lim g(x)</td><td>Denominator limit &ne; 0</td></tr>
+    <tr><td>Power / Root</td><td class="mono">lim [f(x)]ⁿ = [lim f(x)]ⁿ, &emsp; lim &radic;f(x) = &radic;(lim f(x))</td><td>Root must be real</td></tr>
+  </table>
+
+  <div class="box thm">
+    <div class="box-label">Direct Substitution Property</div>
+    <p>If f is a polynomial or a rational function, and a is in the domain of f (meaning the denominator is not zero at a), then simply plug in the number:</p>
+    <div class="eq sm">lim (x &rarr; a) f(x) = f(a)</div>
+  </div>
+
+  <div class="box ex">
+    <div class="box-label">Example: Direct Substitution</div>
+    <p>Evaluate <span class="math">lim (x &rarr; 3) (2x&sup2; &minus; 4x + 1)</span>:</p>
+    <p>Since this is a polynomial, substitute x = 3 directly: 2(3)&sup2; &minus; 4(3) + 1 = 18 &minus; 12 + 1 = <strong style="color:var(--teal);">7</strong>.</p>
+  </div>
+
+  <div class="pg-foot">
+    <button class="pg-btn" onclick="go(3)">← Section 02</button>
+    <span class="pg-mid">Section 03 / 08</span>
+    <button class="pg-btn" onclick="go(5)">Next: Section 04 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ PAGE 5 — SECTION 04 ══════════════════════════════ -->
+<div class="page" id="p5">
+  <div class="pg-head">
+    <div class="pg-num">04</div>
+    <div>
+      <div class="pg-eyebrow">Algebraic Techniques</div>
+      <h2>Indeterminate Forms (0 / 0)</h2>
+    </div>
+  </div>
+
+  <p class="lede">When plugging in x = a produces <strong>0 / 0</strong>, direct substitution cannot tell us the answer. We must rewrite the expression using algebra to cancel the zero-causing factor (x &minus; a).</p>
+
+  <div class="three">
+    <div class="box ex">
+      <div class="box-label">1. Factor &amp; Cancel</div>
+      <p>Factor both numerator and denominator, cancel the common factor, and then substitute:</p>
+      <div class="eq sm">lim (x&rarr;2) (x&sup2; &minus; 4)/(x &minus; 2)<br>= lim (x&rarr;2) (x + 2) = <span style="color:var(--teal)">4</span></div>
+    </div>
+    <div class="box ex">
+      <div class="box-label">2. Rationalize Conjugate</div>
+      <p>Multiply numerator and denominator by the radical conjugate to clear square roots:</p>
+      <div class="eq sm">lim (x&rarr;0) (&radic;(x+9) &minus; 3) / x<br>= lim (x&rarr;0) 1 / (&radic;(x+9) + 3) = <span style="color:var(--teal)">1/6</span></div>
+    </div>
+    <div class="box ex">
+      <div class="box-label">3. Simplify Fractions</div>
+      <p>Combine nested compound fractions into a single denominator:</p>
+      <div class="eq sm">lim (h&rarr;0) [1/(x+h) &minus; 1/x] / h<br>= lim (h&rarr;0) &minus;1 / (x(x+h)) = <span style="color:var(--teal)">&minus;1/x&sup2;</span></div>
+    </div>
+  </div>
+
+  <div class="box thm">
+    <div class="box-label">Key Principle: Equal Functions Except at One Point</div>
+    <p>If <span class="math">f(x) = g(x)</span> for all x &ne; a, then <span class="math">lim (x &rarr; a) f(x) = lim (x &rarr; a) g(x)</span>. This validates canceling (x &minus; a) because the limit never evaluates exactly at x = a.</p>
+  </div>
+
+  <div class="pg-foot">
+    <button class="pg-btn" onclick="go(4)">← Section 03</button>
+    <span class="pg-mid">Section 04 / 08</span>
+    <button class="pg-btn" onclick="go(6)">Next: Section 05 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ PAGE 6 — SECTION 05 ══════════════════════════════ -->
+<div class="page" id="p6">
+  <div class="pg-head">
+    <div class="pg-num">05</div>
+    <div>
+      <div class="pg-eyebrow">Mathematical Rigor</div>
+      <h2>The Precise ε–δ Definition of a Limit</h2>
+    </div>
+  </div>
+
+  <p class="lede">To prove limits rigorously without relying on graphs or approximations, we use the formal epsilon-delta (&epsilon;&ndash;&delta;) definition.</p>
+
+  <div class="box def">
+    <div class="box-label">Formal Definition of a Limit</div>
+    <p>Let f be defined on an open interval containing a (except possibly at a). We say <span class="math">lim (x &rarr; a) f(x) = L</span> if for every number <span class="math-gold">&epsilon; &gt; 0</span> (no matter how small), there exists a corresponding number <span class="math-teal">&delta; &gt; 0</span> such that:</p>
+    <div class="eq">
+      if &emsp; 0 &lt; |x &minus; a| &lt; &delta; &emsp; then &emsp; |f(x) &minus; L| &lt; &epsilon;
+      <small>&epsilon; controls vertical error around L &nbsp;|&nbsp; &delta; controls horizontal distance around a</small>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="box thm">
+      <div class="box-label">The 2-Step Proof Method</div>
+      <p><strong>Step 1 (Scratch Work):</strong> Start with the target inequality <span class="math">|f(x) &minus; L| &lt; &epsilon;</span> and solve for <span class="math">|x &minus; a|</span> to guess the formula for &delta;.</p>
+      <p><strong>Step 2 (Formal Proof):</strong> State &delta; in terms of &epsilon; and prove that whenever <span class="math">0 &lt; |x &minus; a| &lt; &delta;</span>, it strictly follows that <span class="math">|f(x) &minus; L| &lt; &epsilon;</span>.</p>
+    </div>
+
+    <div class="box ex">
+      <div class="box-label">Complete Linear Proof Example</div>
+      <p><strong>Prove:</strong> <span class="math">lim (x &rarr; 3) (4x &minus; 5) = 7</span>.</p>
+      <p><strong>1. Scratch:</strong> |(4x &minus; 5) &minus; 7| = |4x &minus; 12| = 4|x &minus; 3| &lt; &epsilon; &implies; |x &minus; 3| &lt; &epsilon;/4. Choose &delta; = &epsilon;/4.</p>
+      <p><strong>2. Proof:</strong> Given &epsilon; &gt; 0, choose &delta; = &epsilon;/4. If 0 &lt; |x &minus; 3| &lt; &delta;, then |(4x &minus; 5) &minus; 7| = 4|x &minus; 3| &lt; 4(&epsilon;/4) = &epsilon;. Proved.</p>
+    </div>
+  </div>
+
+  <div class="pg-foot">
+    <button class="pg-btn" onclick="go(5)">← Section 04</button>
+    <span class="pg-mid">Section 05 / 08</span>
+    <button class="pg-btn" onclick="go(7)">Next: Section 06 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ PAGE 7 — SECTION 06 ══════════════════════════════ -->
+<div class="page" id="p7">
+  <div class="pg-head">
+    <div class="pg-num">06</div>
+    <div>
+      <div class="pg-eyebrow">Continuity &amp; Theorems</div>
+      <h2>Continuity &amp; The Intermediate Value Theorem</h2>
+    </div>
+  </div>
+
+  <p class="lede">A function is continuous when its graph has no holes, jumps, or vertical breaks. This occurs when the limit equals the exact function value.</p>
+
+  <div class="box def">
+    <div class="box-label">The 3-Part Continuity Test</div>
+    <p>A function f is <strong>continuous at x = a</strong> if and only if all three conditions are satisfied:</p>
+    <div class="eq sm">
+      1. f(a) is defined &emsp;&emsp; 2. lim (x &rarr; a) f(x) exists &emsp;&emsp; 3. lim (x &rarr; a) f(x) = f(a)
+    </div>
+  </div>
+
+  <div class="three">
+    <div class="box warn">
+      <div class="box-label">Removable Hole</div>
+      <p>The limit exists, but f(a) is undefined or does not match the limit. (Fixable by redefining f(a)).</p>
+    </div>
+    <div class="box warn">
+      <div class="box-label">Jump Discontinuity</div>
+      <p>The left-hand and right-hand limits exist, but they have different values.</p>
+    </div>
+    <div class="box warn">
+      <div class="box-label">Infinite Discontinuity</div>
+      <p>The function blows up to infinity on one or both sides (vertical asymptote).</p>
+    </div>
+  </div>
+
+  <div class="box thm">
+    <div class="box-label">Intermediate Value Theorem (IVT)</div>
+    <p>If f is continuous on a closed interval [a, b], and N is any number strictly between f(a) and f(b), then there exists at least one number c in (a, b) such that:</p>
+    <div class="eq sm">f(c) = N</div>
+  </div>
+
+  <div class="box ex">
+    <div class="box-label">Application: Finding Roots</div>
+    <p>Show that <span class="math">x&sup3; &minus; x &minus; 1 = 0</span> has a solution between 1 and 2.</p>
+    <p>Let f(x) = x&sup3; &minus; x &minus; 1. Then f(1) = 1 &minus; 1 &minus; 1 = &minus;1 &lt; 0, and f(2) = 8 &minus; 2 &minus; 1 = 5 &gt; 0.</p>
+    <p>Since f is continuous and 0 lies between &minus;1 and 5, by the IVT there must be a number c in (1, 2) where f(c) = 0.</p>
+  </div>
+
+  <div class="pg-foot">
+    <button class="pg-btn" onclick="go(6)">← Section 05</button>
+    <span class="pg-mid">Section 06 / 08</span>
+    <button class="pg-btn" onclick="go(8)">Next: Section 07 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ PAGE 8 — SECTION 07 ══════════════════════════════ -->
+<div class="page" id="p8">
+  <div class="pg-head">
+    <div class="pg-num">07</div>
+    <div>
+      <div class="pg-eyebrow">Asymptotic Behavior</div>
+      <h2>Limits at Infinity &amp; Horizontal Asymptotes</h2>
+    </div>
+  </div>
+
+  <p class="lede">Limits as x approaches positive or negative infinity describe the <strong>end behavior</strong> of a function as x moves infinitely far to the right or left.</p>
+
+  <div class="box def">
+    <div class="box-label">Definition: Horizontal Asymptote</div>
+    <p>The horizontal line <span class="math">y = L</span> is called a horizontal asymptote of the curve y = f(x) if either:</p>
+    <div class="eq sm">lim (x &rarr; +&infin;) f(x) = L &emsp; or &emsp; lim (x &rarr; &minus;&infin;) f(x) = L</div>
+  </div>
+
+  <div class="two">
+    <div class="box thm">
+      <div class="box-label">Fundamental Reciprocal Rule</div>
+      <div class="eq sm">lim (x &rarr; &plusmn;&infin;) (1 / xʳ) = 0 &emsp; (for any r &gt; 0)</div>
+      <p>To evaluate rational functions as x &rarr; &plusmn;&infin;, divide every term in the numerator and denominator by the highest power of x in the denominator.</p>
+    </div>
+
+    <div class="box ex">
+      <div class="box-label">Example: Two Distinct Asymptotes</div>
+      <p>The function <span class="math">f(x) = arctan(x)</span> has two different horizontal asymptotes:</p>
+      <div class="eq sm">
+        lim (x &rarr; +&infin;) arctan(x) = &pi;/2<br>
+        lim (x &rarr; &minus;&infin;) arctan(x) = &minus;&pi;/2
+      </div>
+    </div>
+  </div>
+
+  <div class="pg-foot">
+    <button class="pg-btn" onclick="go(7)">← Section 06</button>
+    <span class="pg-mid">Section 07 / 08</span>
+    <button class="pg-btn" onclick="go(9)">Next: Section 08 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ PAGE 9 — SECTION 08 ══════════════════════════════ -->
+<div class="page" id="p9">
+  <div class="pg-head">
+    <div class="pg-num">08</div>
+    <div>
+      <div class="pg-eyebrow">Trigonometric Limits</div>
+      <h2>The Squeeze Theorem &amp; Special Trig Limits</h2>
+    </div>
+  </div>
+
+  <p class="lede">When functions oscillate or cannot be simplified with ordinary algebra, the Squeeze Theorem traps the function between two known bounds to force convergence.</p>
+
+  <div class="box thm">
+    <div class="box-label">The Squeeze (Sandwich) Theorem</div>
+    <p>If <span class="math">g(x) &le; f(x) &le; h(x)</span> for all x near a (except possibly at a), and both bounding functions approach the same limit L:</p>
+    <div class="eq sm">lim (x &rarr; a) g(x) = L = lim (x &rarr; a) h(x) &emsp;&implies;&emsp; lim (x &rarr; a) f(x) = L</div>
+  </div>
+
+  <div class="two">
+    <div class="box ex">
+      <div class="box-label">Fundamental Trig Limit #1</div>
+      <div class="eq sm">lim (x &rarr; 0) [sin(x) / x] = 1</div>
+      <p>Proved geometrically by squeezing with circular sector areas: <span class="math">cos(x) &le; sin(x)/x &le; 1</span>. As x &rarr; 0, cos(x) &rarr; 1, forcing sin(x)/x &rarr; 1.</p>
+    </div>
+
+    <div class="box ex">
+      <div class="box-label">Fundamental Trig Limit #2</div>
+      <div class="eq sm">lim (x &rarr; 0) [(1 &minus; cos x) / x] = 0</div>
+      <p>Derived by multiplying by the conjugate <span class="math">(1 + cos x)/(1 + cos x)</span> and applying the first sine limit.</p>
+    </div>
+  </div>
+
+  <div class="box def">
+    <div class="box-label">Continuity of Trigonometric &amp; Inverse Functions</div>
+    <p>The standard functions <span class="math">sin(x)</span> and <span class="math">cos(x)</span> are continuous on all real numbers (&minus;&infin;, +&infin;). Their inverses <span class="math">arcsin(x)</span>, <span class="math">arccos(x)</span>, <span class="math">arctan(x)</span>, as well as exponential <span class="math">eˣ</span> and logarithmic <span class="math">ln(x)</span> functions, are continuous at every point in their natural domains.</p>
+  </div>
+
+  <div class="pg-foot">
+    <button class="pg-btn" onclick="go(8)">← Section 07</button>
+    <span class="pg-mid">Section 08 / 08</span>
+    <button class="pg-btn" onclick="go(10)">Next: Summary →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ PAGE 10 — SUMMARY ══════════════════════════════ -->
+<div class="page" id="p10">
+  <div class="hero" style="text-align:center;">
+    <div class="hero-eyebrow">Presentation Completed</div>
+    <h1>Thank <span>You</span></h1>
+    <p class="hero-sub" style="margin: 1rem auto 2rem;">We have covered the complete progression of limits: intuitive estimation, algebraic indeterminate resolution, precise epsilon-delta proofs, continuity, and asymptotic behavior.</p>
+
+    <div class="eq" style="max-width:520px; margin:0 auto 2rem;">
+      lim (x &rarr; Audience) [Questions] = Open Floor
+      <small>The presentation team is now ready to answer questions.</small>
+    </div>
+
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <button class="hero-cta" onclick="go(0)">↺ Return to Cover</button>
+      <button class="pg-btn" onclick="go(1)">View Presenter Details</button>
+    </div>
+  </div>
+
+  <div style="font-family:var(--mono); font-size:0.8rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-dim); margin: 2rem 0 1rem; text-align:center;">Quick Topic Navigation</div>
+  <div class="grid">
+    <div class="card" onclick="go(2)"><div class="cnum">01</div><h3>Intuition</h3><p>Approach values &amp; one-sided limits.</p></div>
+    <div class="card" onclick="go(3)"><div class="cnum">02</div><h3>Limit Failures</h3><p>Jumps, oscillation, and asymptotes.</p></div>
+    <div class="card" onclick="go(4)"><div class="cnum">03</div><h3>Limit Laws</h3><p>Algebraic rules &amp; substitution.</p></div>
+    <div class="card" onclick="go(5)"><div class="cnum">04</div><h3>0/0 Forms</h3><p>Factoring and conjugates.</p></div>
+    <div class="card" onclick="go(6)"><div class="cnum">05</div><h3>ε–δ Rigor</h3><p>Precise definitions &amp; 2-step proofs.</p></div>
+    <div class="card" onclick="go(7)"><div class="cnum">06</div><h3>Continuity</h3><p>3-part test and the IVT.</p></div>
+    <div class="card" onclick="go(8)"><div class="cnum">07</div><h3>Infinity</h3><p>Horizontal asymptotes &amp; end behavior.</p></div>
+    <div class="card" onclick="go(9)"><div class="cnum">08</div><h3>Squeeze &amp; Trig</h3><p>sin(x)/x = 1 and trig continuity.</p></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+const totalPages = 11;
+
+function go(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  
+  const targetPage = document.getElementById('p' + n);
+  if (targetPage) targetPage.classList.add('on');
+  
+  const targetTab = document.querySelectorAll('.tab')[n];
+  if (targetTab) {
+    targetTab.classList.add('on');
+    targetTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+  
+  document.getElementById('rf').style.width = (n / (totalPages - 1) * 100) + '%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
